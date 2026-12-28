@@ -1028,3 +1028,11 @@ kbd {
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: 'main main' 'stage stage';
 }
+
+/* Dark theme (kept last so it wins over the tile rules above): a dark field with light tiles, so the tiles still stand out. */
+@media (prefers-color-scheme: dark) {
+  .tiles { background: var(--ivory); }
+  .tile::before { background: var(--key-ivory); box-shadow: 0 5px 0 var(--key-ivory-edge); }
+  .tile span { color: var(--key-ink); }
+  .tiles.on-keys .tile::before { box-shadow: 0 4px 0 var(--key-ivory-edge); }
+}
