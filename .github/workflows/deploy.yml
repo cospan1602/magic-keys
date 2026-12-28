@@ -26,6 +26,14 @@ jobs:
         with:
           node-version: 20
           cache: npm
+      # The pitch tracker is Rust compiled to WebAssembly (rust/pitch).
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@0.2.106
+      - run: npm run test:rust
       - run: npm ci
       - run: npm run build
         env:

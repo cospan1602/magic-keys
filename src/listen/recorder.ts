@@ -14,7 +14,7 @@
  */
 import { doneRecordingAudio, preferRecordingAudio } from '../audio/session';
 import type { KnownBeat } from './rhythm';
-import { pitchCandidates, rms } from './pitch';
+import { liveDetector, loadPitchWasm, rms } from './pitch';
 
 /** The longest recording we accept, in seconds (keeps analysis quick). */
 export const MAX_SECONDS = 60;
@@ -167,7 +167,9 @@ export class Recorder {
   /** Loudness meter and live pitch, about 30 times a second. */
   private startMeter(analyser: AnalyserNode, livePitch: boolean): void {
     const samples = new Float32Array(analyser.fftSize);
-    const scratch = new Float32Array(analyser.fftSize);
+    let detect: ReturnType<typeof liveDetector> | null = null;
+    // Switch to the WebAssembly detector as soon as it has loaded.
+    if (livePitch) void loadPitchWasm().then(() => (detect = null));
     let odd = false;
     const tick = () => {
       this.frame = requestAnimationFrame(tick);
@@ -179,7 +181,8 @@ export class Recorder {
       if (!livePitch) return;
       let midi: number | null = null;
       if (level > 0.01) {
-        const cands = pitchCandidates(samples, analyser.context.sampleRate, scratch);
+        detect ??= liveDetector(samples.length);
+        const cands = detect(samples, analyser.context.sampleRate);
         const best = cands.reduce<{ midi: number; p: number } | null>((a, c) => (!a || c.p > a.p ? c : a), null);
         if (best && best.p > 0.25) midi = best.midi;
       }
