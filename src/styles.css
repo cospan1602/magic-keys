@@ -21,12 +21,46 @@
   --lit-black: #5fb3e0;   /* black key, lit */
   --paper-sheet: #fffdf7; /* warm paper for the sheet music */
   --paper-edge: #ebe4d4;  /* flat edge under the paper */
+  /* The piano itself keeps its real colours in both themes. */
+  --key-ivory: #f3eee3;
+  --key-ivory-edge: #ddd5c4;
+  --key-line: #d9d1c0;
+  --key-ink: #33322d;
+  --key-target: #e3f4fe;
+  --veil: rgba(255, 253, 247, 0.82);
+  --dim: rgba(255, 255, 255, 0.6);
+  --drop: #f2f9fe;
+  --error: #b0503f;
+  --tile-blue-edge: #4a9fcf;
+  color-scheme: light dark;
   --control: 32px;        /* height of every control in the top bar */
   font-family: 'Resoomie Sans', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   font-weight: 400;
   color: var(--ink);
   background: var(--paper);
   -webkit-font-smoothing: antialiased;
+}
+
+/* Dark theme: the room goes dark, the cards turn charcoal, the piano stays a piano. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --body: #5fb3e0;
+    --body-shade: #4a9fcf;
+    --ivory: #2a2925;
+    --ivory-edge: #151513;
+    --ivory-line: #3a3934;
+    --ebony-edge: #0e0e0c;
+    --ink: #ece7dc;
+    --ink-soft: #a6a195;
+    --paper: #1b1a17;
+    --paper-sheet: #f3eee3;
+    --paper-edge: #0e0e0c;
+    --veil: rgba(27, 26, 23, 0.82);
+    --dim: rgba(0, 0, 0, 0.55);
+    --drop: #1f2a31;
+    --error: #e58a78;
+    --tile-blue-edge: #3a86b2;
+  }
 }
 
 * { box-sizing: border-box; }
@@ -360,19 +394,19 @@ kbd {
   margin-bottom: 14px;
   border-radius: 6px;
   overflow: hidden;
-  background: var(--ivory);
+  background: var(--key-ivory);
   cursor: pointer;
   touch-action: none;
 }
 .mini { position: absolute; top: 0; bottom: 0; }
-.mini-white { border-right: 1px solid var(--ivory-line); }
+.mini-white { border-right: 1px solid var(--key-line); }
 .mini-black { bottom: 40%; background: var(--ebony); border-radius: 0 0 2px 2px; }
 .mini.is-lit { background: var(--body-shade); }
 .overview-window {
   position: absolute;
   top: 0;
   bottom: 0;
-  border: 2.5px solid var(--ink);
+  border: 2.5px solid var(--key-ink);
   border-radius: 6px;
   pointer-events: none;
 }
@@ -430,11 +464,11 @@ kbd {
 
 /* White keys sit 1px apart, so only a thin line shows between them. */
 .key-white { z-index: 1; }
-.key-white::before { left: 0.5px; right: 0.5px; background: var(--ivory-edge); }
+.key-white::before { left: 0.5px; right: 0.5px; background: var(--key-ivory-edge); }
 .key-white .key-cap {
   left: 0.5px;
   right: 0.5px;
-  background: var(--ivory);
+  background: var(--key-ivory);
   border-radius: 0 0 var(--radius) var(--radius);
 }
 
@@ -443,7 +477,7 @@ kbd {
 .key-black .key-cap { background: var(--ebony); border-radius: 0 0 var(--radius) var(--radius); }
 
 /* Learn mode: the key to press next glows with a flat blue ring and its label. */
-.key-white.lit-target .key-cap { background: #e3f4fe; box-shadow: inset 0 0 0 3px var(--body-shade); }
+.key-white.lit-target .key-cap { background: var(--key-target); box-shadow: inset 0 0 0 3px var(--body-shade); }
 .key-black.lit-target .key-cap { background: var(--body-shade); }
 .key.lit-target .key-label { font-weight: 600; }
 
@@ -457,7 +491,8 @@ kbd {
   font-weight: 500; font-size: clamp(0.65rem, calc(var(--kw) * 0.2), 0.85rem); line-height: 1.1;
   pointer-events: none;
 }
-.key-black .key-label { color: var(--ivory); }
+.key-white .key-label { color: var(--key-ink); }
+.key-black .key-label { color: var(--key-ivory); }
 
 .key.wiggle .key-cap { animation: wiggle 300ms ease-out; }
 @keyframes wiggle {
@@ -540,7 +575,7 @@ kbd {
 .tiles.is-paused::before {
   content: '';
   position: absolute; inset: 0; z-index: 5;
-  background: rgba(255, 253, 247, 0.82);
+  background: var(--veil);
 }
 .tiles.is-paused::after {
   content: attr(data-paused-text);
@@ -598,14 +633,14 @@ kbd {
   grid-area: 1 / 1;
   place-self: end center;
   margin-bottom: 12px;
-  color: var(--ivory);
+  color: var(--key-ivory);
   font-weight: 600; font-size: 0.95rem;
   pointer-events: none;
 }
 .tile.is-animated { transition: transform 180ms cubic-bezier(0.2, 0.7, 0.2, 1), opacity 180ms ease-out; }
 /* The tile waiting in the tap zone turns blue, like a lit key. */
-.tile.is-next::before { background: var(--body-shade); box-shadow: 0 5px 0 #4a9fcf; }
-.tile.is-next span { color: var(--ink); }
+.tile.is-next::before { background: var(--body-shade); box-shadow: 0 5px 0 var(--tile-blue-edge); }
+.tile.is-next span { color: var(--key-ink); }
 /* Too quick to tap: a thin ghost tile that plays itself. */
 .tile.is-auto { height: calc(var(--tile-h) * 0.3); padding: 0 18px; }
 .tile.is-auto::before { background: var(--ivory-edge); box-shadow: none; border-radius: 8px; }
@@ -620,7 +655,7 @@ kbd {
 .tiles-column.is-sliding { transition: transform 240ms cubic-bezier(0.2, 0.7, 0.2, 1); }
 .tiles.on-keys .tile { padding: 0 2px; }
 .tiles.on-keys .tile::before { border-radius: 10px; box-shadow: 0 4px 0 var(--ebony-edge); }
-.tiles.on-keys .tile.is-next::before { box-shadow: 0 4px 0 #4a9fcf; }
+.tiles.on-keys .tile.is-next::before { box-shadow: 0 4px 0 var(--tile-blue-edge); }
 .tiles.on-keys .tile span { font-size: 0.8rem; margin-bottom: 8px; }
 .tiles.on-keys .tile.on-black { padding: 0 1px; }
 .tiles.on-keys .tile.on-black span { font-size: 0.65rem; }
@@ -679,11 +714,11 @@ kbd {
   overflow-y: auto;
   padding: calc(72px + var(--safe-top)) max(24px, var(--safe-right)) max(24px, var(--safe-bottom)) max(24px, var(--safe-left));
 }
-.library.is-dropping { background: #f2f9fe; }
+.library.is-dropping { background: var(--drop); }
 .library-body { width: min(980px, 100%); margin: 0 auto; }
 .library-title { margin: 0 0 24px; font-size: clamp(2rem, 5vw, 3rem); font-weight: 500; letter-spacing: -0.03em; }
 .library-message { margin: -8px 0 20px; color: var(--ink-soft); }
-.library-message.is-error { color: #b0503f; }
+.library-message.is-error { color: var(--error); }
 
 .song-grid {
   display: grid;
@@ -860,7 +895,7 @@ kbd {
 .celebration {
   position: fixed; inset: 0; z-index: 40;
   display: grid; place-items: center;
-  background: rgba(255, 255, 255, 0.6);
+  background: var(--dim);
   overflow: hidden;
 }
 .celebration-card {
