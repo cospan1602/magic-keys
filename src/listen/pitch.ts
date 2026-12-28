@@ -11,7 +11,28 @@
  * isn't pitched at all). A Viterbi pass then picks the most believable path through
  * the candidates over time: pitch tends to move smoothly, octave jumps and flickers
  * between voiced/unvoiced are unlikely. This removes most octave errors and blips.
+ *
+ * The same algorithm is also compiled from Rust (rust/pitch) to WebAssembly, with
+ * an FFT for the difference function. That version is used when it loads; the
+ * TypeScript below is the fallback and the reference it is tested against.
  */
+
+import initWasm, { LivePitch, Tracker } from './wasm/magic_keys_pitch.js';
+
+let wasmReady: Promise<boolean> | null = null;
+let wasmLoaded = false;
+
+/** Load the WebAssembly pitch tracker once. Resolves false if it can't be used. */
+export function loadPitchWasm(): Promise<boolean> {
+  wasmReady ??= initWasm().then(
+    () => (wasmLoaded = true),
+    (err) => {
+      console.warn('WebAssembly pitch tracker unavailable, using the TypeScript one', err);
+      return false;
+    },
+  );
+  return wasmReady;
+}
 
 /** Analysis rate, frame and hop: 1024 samples ≈ 46 ms window, 256 ≈ 11.6 ms per frame. */
 export const SAMPLE_RATE = 22050;
@@ -93,6 +114,24 @@ export function pitchCandidates(frame: Float32Array, sampleRate: number, diff?: 
   return candidates;
 }
 
+/**
+ * A per-frame pitch detector for live input of a fixed frame length. Uses the
+ * WebAssembly tracker if it has loaded by the time this is called.
+ */
+export function liveDetector(frameLength: number): (frame: Float32Array, sampleRate: number) => Candidate[] {
+  if (wasmLoaded) {
+    const live = new LivePitch(frameLength);
+    return (frame, sampleRate) => {
+      const flat = live.candidates(frame, sampleRate);
+      const out: Candidate[] = [];
+      for (let i = 0; i < flat.length; i += 2) out.push({ midi: flat[i], p: flat[i + 1] });
+      return out;
+    };
+  }
+  const scratch = new Float32Array(frameLength);
+  return (frame, sampleRate) => pitchCandidates(frame, sampleRate, scratch);
+}
+
 /** Loudness (root mean square) of a frame. */
 export function rms(frame: Float32Array): number {
   let sum = 0;
@@ -105,6 +144,32 @@ export function rms(frame: Float32Array): number {
  * yields to the browser between them so the page stays responsive.
  */
 export async function trackPitch(samples: Float32Array, onProgress: (f: number) => void = () => {}): Promise<PitchFrame[]> {
+  if (await loadPitchWasm()) return trackPitchWasm(samples, onProgress);
+  return trackPitchJs(samples, onProgress);
+}
+
+async function trackPitchWasm(samples: Float32Array, onProgress: (f: number) => void): Promise<PitchFrame[]> {
+  const tracker = new Tracker(samples);
+  try {
+    for (;;) {
+      const done = tracker.step(1000);
+      if (done >= 1) break;
+      onProgress(done);
+      await new Promise((r) => setTimeout(r, 0));
+    }
+    const flat = tracker.finish();
+    const frames: PitchFrame[] = [];
+    for (let i = 0; i < flat.length; i += 4) {
+      const midi = flat[i + 1];
+      frames.push({ time: flat[i], midi: Number.isNaN(midi) ? null : midi, rms: flat[i + 2], rmsShort: flat[i + 3] });
+    }
+    return frames;
+  } finally {
+    tracker.free();
+  }
+}
+
+export async function trackPitchJs(samples: Float32Array, onProgress: (f: number) => void = () => {}): Promise<PitchFrame[]> {
   const count = Math.max(0, Math.floor((samples.length - FRAME) / HOP) + 1);
   const scratch = new Float32Array(FRAME);
   const perFrame: { cands: Candidate[]; rms: number; rmsShort: number; time: number }[] = [];

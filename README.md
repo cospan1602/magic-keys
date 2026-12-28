@@ -31,6 +31,15 @@ npm install
 npm run dev
 ```
 
+The voice pitch tracker is written in Rust (`rust/pitch`) and compiled to
+WebAssembly, so you also need Rust with the wasm target and wasm-bindgen:
+
+```bash
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.106
+npm run test:rust
+```
+
 ## Credits
 
 Salamander Grand Piano samples by Alexander Holm (CC BY 3.0). Sheet music by

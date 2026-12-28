@@ -1,0 +1,18 @@
+[package]
+name = "magic-keys-pitch"
+version = "0.1.0"
+edition = "2021"
+description = "pYIN pitch tracking for Magic Keys, compiled to WebAssembly"
+publish = false
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+realfft = "3.4"
+wasm-bindgen = "=0.2.106"
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

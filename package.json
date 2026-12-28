@@ -4,9 +4,11 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "build:wasm": "cargo build --release --target wasm32-unknown-unknown --manifest-path rust/pitch/Cargo.toml && wasm-bindgen --target web --out-dir src/listen/wasm rust/pitch/target/wasm32-unknown-unknown/release/magic_keys_pitch.wasm",
+    "dev": "npm run build:wasm && vite",
+    "build": "npm run build:wasm && tsc --noEmit && vite build",
+    "preview": "vite preview",
+    "test:rust": "cargo test --manifest-path rust/pitch/Cargo.toml"
   },
   "dependencies": {
     "@spotify/basic-pitch": "^1.0.1",
