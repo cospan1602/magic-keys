@@ -1,5 +1,5 @@
 # Builds Magic Keys and publishes it to GitHub Pages on every push to main.
-# Live at https://anaya33.github.io/magic-keys/
+# Live at https://cospan1602.github.io/magic-keys/
 name: Deploy to GitHub Pages
 
 on:

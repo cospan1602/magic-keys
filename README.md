@@ -2,7 +2,7 @@
 
 Magic Keys is a piano. Press any key and it plays real songs.
 
-**Play it:** https://anaya33.github.io/magic-keys/
+**Play it:** https://cospan1602.github.io/magic-keys/
 
 ## Modes
 
